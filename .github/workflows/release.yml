@@ -17,7 +17,7 @@ jobs:
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --print-certs Nivo.apk > certificate
           grep -F 'certificate SHA-256 digest: 22bf929fa33bceaea2f7010c8ac79d14b0d07abc7e40dbc131b567f4ba802349' certificate
-          test "$(unzip -Z1 Nivo.apk | grep '^assets/')" = assets/room.bin
+          test "$(unzip -Z1 Nivo.apk | grep '^assets/' | grep -Ev '^assets/dexopt/baseline[.]profm?$')" = assets/room.bin
           "${signer%/*}/aapt" dump badging Nivo.apk > badging
           grep -F "package: name='com.nivo.studio'" badging
           version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" badging)
