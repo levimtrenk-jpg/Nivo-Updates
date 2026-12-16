@@ -1,7 +1,7 @@
 name: Publish verified APK
 on:
   push:
-    tags: ['v5.*']
+    branches: [main]
 permissions:
   contents: write
 jobs:
@@ -19,4 +19,4 @@ jobs:
           test "$(unzip -Z1 Nivo.apk | grep '^assets/')" = assets/room.bin
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag Nivo.apk -t "Nivo $GITHUB_REF_NAME" -n 'Encrypted update for existing installations.'
+        run: gh release create "v5.10009" --verify-tag Nivo.apk -t "Nivo v5.10009" -n 'Encrypted update for existing installations.'
