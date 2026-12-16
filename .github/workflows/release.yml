@@ -1,0 +1,22 @@
+name: Publish verified APK
+on:
+  push:
+    tags: ['v5.*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify certificate and encrypted payload
+        run: |
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs Nivo.apk > certificate
+          grep -F 'certificate SHA-256 digest: 22bf929fa33bceaea2f7010c8ac79d14b0d07abc7e40dbc131b567f4ba802349' certificate
+          test "$(unzip -Z1 Nivo.apk | grep '^assets/')" = assets/room.bin
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag Nivo.apk -t "Nivo $GITHUB_REF_NAME" -n 'Encrypted update for existing installations.'
