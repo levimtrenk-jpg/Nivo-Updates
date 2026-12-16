@@ -2,6 +2,7 @@ name: Publish verified APK
 on:
   push:
     branches: [main]
+    paths: ['Nivo.apk']
 permissions:
   contents: write
 jobs:
@@ -17,6 +18,12 @@ jobs:
           "$signer" verify --print-certs Nivo.apk > certificate
           grep -F 'certificate SHA-256 digest: 22bf929fa33bceaea2f7010c8ac79d14b0d07abc7e40dbc131b567f4ba802349' certificate
           test "$(unzip -Z1 Nivo.apk | grep '^assets/')" = assets/room.bin
+          "${signer%/*}/aapt" dump badging Nivo.apk > badging
+          grep -F "package: name='com.nivo.studio'" badging
+          version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" badging)
+          [[ "$version" =~ ^5\.[0-9]+$ ]]
+          echo "TAG=v$version" >> "$GITHUB_ENV"
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v5.10009" --verify-tag Nivo.apk -t "Nivo v5.10009" -n 'Encrypted update for existing installations.'
+        run: |
+          gh release create "$TAG" --target "$GITHUB_SHA" Nivo.apk -t "Nivo $TAG" -n 'Encrypted update for existing installations.'
